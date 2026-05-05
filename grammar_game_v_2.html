@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question Quest – Gamified</title>
+<style>
+body{font-family:Arial;margin:20px;background:#eef2f7;text-align:center}
+.card{max-width:950px;margin:auto;background:white;padding:24px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+button{padding:10px 16px;margin:6px;border:none;border-radius:8px;cursor:pointer;background:#4a6cf7;color:white}
+input{padding:10px;width:70%;border-radius:8px;border:1px solid #ccc}
+#chat{height:240px;overflow:auto;border:1px solid #ddd;padding:10px;text-align:left;border-radius:8px}
+.hidden{display:none}
+.good{color:green}.bad{color:#b00020}
+.badge{background:gold;padding:6px 10px;border-radius:12px;margin:5px;display:inline-block}
+</style>
+</head>
+<body>
+<div class='card'>
+<h1>Question Quest 🎮</h1>
+<p>Earn points, unlock levels, become a Question Master!</p>
+<div id='badges'></div>
+<p>Score: <span id='score'>0</span></p>
+<button onclick='startLevel(1)'>Level 1</button>
+<button onclick='startLevel(2)' id='l2' disabled>Level 2 🔒</button>
+<button onclick='startLevel(3)' id='l3' disabled>Level 3 🔒</button>
+<button onclick='toggleRules()'>Rules</button>
+<div id='rules' class='hidden'>
+<p><b>Simple Present:</b> Do/Does + subject + verb?</p>
+<p><b>Simple Past:</b> Did + subject + verb?</p>
+<p><b>W-Questions:</b> Question word + auxiliary + subject + verb?</p>
+</div>
+<div id='game'></div>
+</div>
+<script>
+let score=0; let current=[]; let i=0;
+
+function toggleRules(){document.getElementById('rules').classList.toggle('hidden')}
+
+const tasks1=[
+['She plays tennis.','Does she play tennis?'],
+['They watch TV.','Do they watch TV?'],
+['He finished homework.','Did he finish homework?'],
+['She visited Paris.','Did she visit Paris?']
+];
+
+const tasks2=[
+['She visited London yesterday (place)','Where did she visit yesterday?'],
+['He plays football on Saturdays (time)','When does he play football?'],
+['She eats pasta (what)','What does she eat?'],
+['They went by bus (how)','How did they go?']
+];
+
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5)}
+
+function startLevel(l){
+ i=0;
+ if(l===1) current=shuffle([...tasks1]);
+ if(l===2) current=shuffle([...tasks2]);
+ if(l===3){level3();return;}
+ render();
+}
+
+function render(){
+ if(i>=current.length){
+ document.getElementById('game').innerHTML=`<h2>Level complete 🎉</h2>`;
+ if(score>=3) unlockNext();
+ return;
+ }
+ document.getElementById('game').innerHTML=`<h2>Task ${i+1}</h2><p>${current[i][0]}</p>
+ <input id='a'><button onclick='check()'>Check</button><p id='f'></p>`;
+}
+
+function check(){
+ let a=document.getElementById('a').value.trim().toLowerCase();
+ let correct=current[i][1].toLowerCase();
+ if(a===correct){
+ score++; document.getElementById('score').innerText=score;
+ document.getElementById('f').innerHTML='<span class=good>Correct! +1 ⭐</span>';
+ i++; setTimeout(render,700);
+ checkBadges();
+ } else {
+ document.getElementById('f').innerHTML=`<span class=bad>Try again</span><br><small>${current[i][1]}</small>`;
+ }
+}
+
+function unlockNext(){
+ document.getElementById('l2').disabled=false;
+ if(score>=6) document.getElementById('l3').disabled=false;
+}
+
+function checkBadges(){
+ let b=document.getElementById('badges');
+ if(score===3) b.innerHTML+="<span class='badge'>Beginner ⭐</span>";
+ if(score===6) b.innerHTML+="<span class='badge'>Intermediate ⭐⭐</span>";
+ if(score===10) b.innerHTML+="<span class='badge'>Question Master 🏆</span>";
+}
+
+function level3(){
+ document.getElementById('game').innerHTML=`<h2>Chat Mission 🎯</h2>
+ <p>Ask Tom 3 correct questions!</p>
+ <div id='chat'><p><b>Tom:</b> Hi! Ask me questions.</p></div>
+ <input id='c'><button onclick='chat()'>Send</button>`;
+}
+
+let qCount=0;
+function chat(){
+ let v=document.getElementById('c').value;
+ let chat=document.getElementById('chat');
+ chat.innerHTML+=`<p><b>You:</b> ${v}</p>`;
+ let q=v.toLowerCase(); let r='Please ask a correct question.';
+ if(q.startsWith('where')){ r='I live in London.'; qCount++; }
+ else if(q.startsWith('what')){ r='I like football.'; qCount++; }
+ else if(q.startsWith('when')){ r='After school.'; qCount++; }
+ else if(q.startsWith('do you')){ r='Yes, I do.'; qCount++; }
+ else if(q.startsWith('did you')){ r='Yes, yesterday.'; qCount++; }
+ chat.innerHTML+=`<p><b>Tom:</b> ${r}</p>`;
+ chat.scrollTop=chat.scrollHeight;
+ if(qCount>=3){
+ score+=3; document.getElementById('score').innerText=score;
+ document.getElementById('game').innerHTML+="<h3>Mission complete 🎉 +3 ⭐</h3>";
+ checkBadges();
+ }
+}
+</script>
+</body>
+</html>
